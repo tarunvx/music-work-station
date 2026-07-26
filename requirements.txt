@@ -1,0 +1,5 @@
+# pygame-ce is a drop-in replacement for pygame with wheels for newer Python
+# versions (imports as `pygame`). Use plain `pygame` if you prefer and it builds.
+pygame-ce>=2.5
+pyserial>=3.5
+numpy>=1.24
