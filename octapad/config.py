@@ -58,3 +58,14 @@ DEFAULT_PORT_HINTS = ["/dev/tty.usbserial", "/dev/ttyUSB0", "/dev/ttyACM0", "COM
 AUDIO_FREQUENCY = 44100
 AUDIO_BUFFER = 256  # small buffer -> lower latency; raise if audio glitches
 MIXER_CHANNELS = 32  # polyphony: how many sounds can overlap
+
+# --- MIDI (midi mode) -----------------------------------------------------
+# Name of the virtual MIDI port the DAW (e.g. FL Studio) listens to.
+DEFAULT_MIDI_PORT = "Octapad"
+# MIDI channel is 0-based here; 9 == channel 10, the General MIDI drum channel.
+MIDI_CHANNEL = 9
+# How long (ms) after note-on to send note-off. Drums are one-shots, so short.
+MIDI_NOTE_MS = 40
+# Pad -> MIDI note, using General MIDI percussion notes (match PAD_LABELS order):
+# Kick, Snare, Closed Hat, Open Hat, Low Tom, Mid Tom, Clap, Crash.
+MIDI_NOTES = [36, 38, 42, 46, 45, 47, 39, 49]

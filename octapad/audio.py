@@ -33,6 +33,7 @@ class AudioEngine:
                 sounds.append(None)
         self.sounds = sounds
         self.kit_name = kit_name
+        self.description = f"local audio (kit: {kit_name})"
 
     def play(self, pad, velocity=config.MAX_VELOCITY):
         """Play the sample mapped to ``pad`` (0-based) at the given velocity."""
@@ -45,3 +46,7 @@ class AudioEngine:
         if channel is not None:
             gain = velocity / config.MAX_VELOCITY
             channel.set_volume(max(0.0, min(1.0, gain)))
+
+    def close(self):
+        """Stop any playing sounds. Kept for a common output interface."""
+        pygame.mixer.stop()

@@ -3,3 +3,7 @@
 pygame-ce>=2.5
 pyserial>=3.5
 numpy>=1.24
+# MIDI mode: mido routes note on/off; python-rtmidi is its backend and opens a
+# virtual MIDI port the DAW (e.g. FL Studio) can listen to.
+mido>=1.3
+python-rtmidi>=1.5

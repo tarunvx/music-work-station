@@ -7,6 +7,7 @@ import pygame
 from . import config
 from .audio import AudioEngine
 from .inputs import SerialInput
+from .midi import MidiOutput
 
 # --- Window / layout constants -------------------------------------------
 PAD_W, PAD_H = 110, 110
@@ -27,10 +28,21 @@ FLASH_DECAY = 0.12
 
 
 class OctapadApp:
-    def __init__(self, mode="mock", port=None, kit=config.DEFAULT_KIT):
+    def __init__(
+        self,
+        mode="mock",
+        port=None,
+        kit=config.DEFAULT_KIT,
+        midi_port=config.DEFAULT_MIDI_PORT,
+        midi_virtual=True,
+    ):
         self.mode = mode
         self.port = port
-        self.audio = AudioEngine(kit)
+        # Output is either local audio (mock/live) or MIDI to a DAW (midi mode).
+        if mode == "midi":
+            self.output = MidiOutput(port_name=midi_port, virtual=midi_virtual)
+        else:
+            self.output = AudioEngine(kit)
         # Per-pad flash brightness (0 = rest, 1 = fully lit) for visual feedback.
         self._flash = [0.0] * config.NUM_PADS
         self._serial = None
@@ -46,12 +58,14 @@ class OctapadApp:
         """Trigger a pad: play its sound and light it up."""
         if not 0 <= pad < config.NUM_PADS:
             return
-        self.audio.play(pad, velocity)
+        self.output.play(pad, velocity)
         self._flash[pad] = 1.0
 
     # --- main loop --------------------------------------------------------
     def run(self):
-        if self.mode == "live":
+        # Both live and midi modes read hits from the hardware over serial.
+        # A port is optional in midi mode so you can test routing via keyboard.
+        if self.mode in ("live", "midi") and self.port:
             self._start_serial()
 
         self._running = True
@@ -85,13 +99,14 @@ class OctapadApp:
     def _shutdown(self):
         if self._serial is not None:
             self._serial.stop()
+        self.output.close()
         pygame.quit()
 
     # --- drawing ----------------------------------------------------------
     def _draw(self):
         self.screen.fill(BG_COLOR)
         title = self.font.render(
-            f"OCTAPAD  |  {self.mode.upper()} MODE  |  kit: {self.audio.kit_name}",
+            f"OCTAPAD  |  {self.mode.upper()} MODE  |  {self.output.description}",
             True,
             TEXT_COLOR,
         )
@@ -111,7 +126,11 @@ class OctapadApp:
             label = config.PAD_LABELS[pad]
             key_surf = self.font.render(key, True, TEXT_COLOR)
             label_surf = self.small_font.render(label, True, SUBTEXT_COLOR)
-            num_surf = self.small_font.render(f"pad {pad + 1}", True, SUBTEXT_COLOR)
+            if self.mode == "midi":
+                info = f"note {config.MIDI_NOTES[pad]}"
+            else:
+                info = f"pad {pad + 1}"
+            num_surf = self.small_font.render(info, True, SUBTEXT_COLOR)
             self.screen.blit(key_surf, (x + 12, y + 10))
             self.screen.blit(label_surf, (x + 12, y + PAD_H - 42))
             self.screen.blit(num_surf, (x + 12, y + PAD_H - 24))
