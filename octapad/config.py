@@ -69,3 +69,79 @@ MIDI_NOTE_MS = 40
 # Pad -> MIDI note, using General MIDI percussion notes (match PAD_LABELS order):
 # Kick, Snare, Closed Hat, Open Hat, Low Tom, Mid Tom, Clap, Crash.
 MIDI_NOTES = [36, 38, 42, 46, 45, 47, 39, 49]
+
+# --- Sequencer ------------------------------------------------------------
+SEQUENCES_DIR = os.path.join(PROJECT_ROOT, "sequences")
+BANKS_DIR = os.path.join(PROJECT_ROOT, "banks")
+DEFAULT_BANK = "Bank-A"
+
+# Lead-in before recording starts (counts). The interval follows the tempo.
+COUNTDOWN_BEATS = 4
+
+# Sequencer tempo (beats per minute).
+DEFAULT_BPM = 120
+BPM_MIN = 40
+BPM_MAX = 300
+BPM_STEP = 5
+
+# Loop quantization: snap a recorded loop length to a grid at its tempo so the
+# reaction time before pressing Stop doesn't skew the loop. Both this and the
+# countdown can be toggled at runtime.
+QUANTIZE_LOOP = True
+COUNTDOWN_ENABLED = True
+BEATS_PER_BAR = 4
+# Quantization grid (in beats) cycled at runtime with Q: 1/4, 1/2, 1, 2x bars.
+QUANT_GRID_OPTIONS = [1, 2, 4, 8]
+
+# Control actions (used by both keyboard and hardware buttons).
+ACTION_RECORD = "record"
+ACTION_STOP = "stop"
+ACTION_PLAY = "play"
+ACTION_LOOP = "loop"
+ACTION_ASSIGN = "assign"
+ACTION_DELETE = "delete"
+ACTION_MODE = "mode"
+ACTION_TEMPO_UP = "tempo_up"
+ACTION_TEMPO_DOWN = "tempo_down"
+ACTION_KIT_PREV = "kit_prev"
+ACTION_KIT_NEXT = "kit_next"
+ACTION_QUANT_CYCLE = "quant_cycle"
+ACTION_QUANT_TOGGLE = "quant_toggle"
+ACTION_COUNTDOWN_TOGGLE = "countdown_toggle"
+
+# Keyboard control keys -> actions.
+CONTROL_KEY_MAP = {
+    pygame.K_r: ACTION_RECORD,
+    pygame.K_e: ACTION_STOP,
+    pygame.K_p: ACTION_PLAY,
+    pygame.K_l: ACTION_LOOP,
+    pygame.K_b: ACTION_ASSIGN,
+    pygame.K_BACKSPACE: ACTION_DELETE,
+    pygame.K_DELETE: ACTION_DELETE,
+    pygame.K_TAB: ACTION_MODE,
+    pygame.K_UP: ACTION_TEMPO_UP,
+    pygame.K_DOWN: ACTION_TEMPO_DOWN,
+    pygame.K_LEFT: ACTION_KIT_PREV,
+    pygame.K_RIGHT: ACTION_KIT_NEXT,
+    pygame.K_q: ACTION_QUANT_CYCLE,
+    pygame.K_w: ACTION_QUANT_TOGGLE,
+    pygame.K_n: ACTION_COUNTDOWN_TOGGLE,
+}
+
+# Serial control codes ("C,<code>") -> actions, for hardware buttons.
+CONTROL_CODE_MAP = {
+    "R": ACTION_RECORD,
+    "E": ACTION_STOP,
+    "P": ACTION_PLAY,
+    "L": ACTION_LOOP,
+    "B": ACTION_ASSIGN,
+    "D": ACTION_DELETE,
+    "M": ACTION_MODE,
+    "+": ACTION_TEMPO_UP,
+    "-": ACTION_TEMPO_DOWN,
+    "<": ACTION_KIT_PREV,
+    ">": ACTION_KIT_NEXT,
+    "Q": ACTION_QUANT_CYCLE,
+    "W": ACTION_QUANT_TOGGLE,
+    "N": ACTION_COUNTDOWN_TOGGLE,
+}

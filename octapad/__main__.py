@@ -54,6 +54,11 @@ def build_parser():
         action="store_true",
         help="list available MIDI output ports and exit",
     )
+    parser.add_argument(
+        "--bank",
+        default=None,
+        help="bank to load at startup (default: last active bank, else Bank-A)",
+    )
     return parser
 
 
@@ -95,6 +100,7 @@ def main(argv=None):
         kit=args.kit,
         midi_port=args.midi_port,
         midi_virtual=not args.no_virtual_midi,
+        bank=args.bank,
     )
     app.run()
     return 0

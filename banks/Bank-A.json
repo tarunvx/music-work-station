@@ -1,0 +1,13 @@
+{
+  "name": "Bank-A",
+  "pads": {
+    "1": "seq_017.json",
+    "2": "seq_005.json",
+    "3": "seq_006.json",
+    "4": "seq_007.json",
+    "5": "seq_008.json",
+    "6": "seq_010.json",
+    "7": "seq_011.json",
+    "8": null
+  }
+}

@@ -10,9 +10,10 @@ Both ultimately call an ``on_hit(pad, velocity)`` callback where ``pad`` is a
 
 Serial protocol (one message per line, ASCII)::
 
-    H,<pad>,<velocity>\\n
+    H,<pad>,<velocity>\n     # a pad hit; pad 1..8, velocity 1..127
+    C,<code>\n               # a control button; code R/E/P/L/B/D/M
 
-where ``pad`` is 1..8 (converted to 0..7 here) and ``velocity`` is 1..127.
+Hits map to ``on_hit`` and controls map to ``on_control(action)``.
 """
 
 import threading
@@ -44,11 +45,23 @@ def parse_hit(line):
     return pad, velocity
 
 
-class SerialInput:
-    """Background thread that reads hit events from the hardware over serial."""
+def parse_control(line):
+    """Parse a ``C,<code>`` line into a control action string, or ``None``."""
+    line = line.strip()
+    if not line or line[0] != "C":
+        return None
+    parts = line.split(",")
+    if len(parts) != 2:
+        return None
+    return config.CONTROL_CODE_MAP.get(parts[1].strip().upper())
 
-    def __init__(self, port, on_hit, baud=config.SERIAL_BAUD):
+
+class SerialInput:
+    """Background thread that reads hit and control events over serial."""
+
+    def __init__(self, port, on_hit, on_control=None, baud=config.SERIAL_BAUD):
         self.on_hit = on_hit
+        self.on_control = on_control
         self._serial = serial.Serial(port, baud, timeout=0.1)
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -72,6 +85,12 @@ class SerialInput:
                 break
             if not raw:
                 continue
-            hit = parse_hit(raw.decode(errors="ignore"))
+            line = raw.decode(errors="ignore")
+            hit = parse_hit(line)
             if hit is not None:
                 self.on_hit(*hit)
+                continue
+            if self.on_control is not None:
+                action = parse_control(line)
+                if action is not None:
+                    self.on_control(action)

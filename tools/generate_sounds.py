@@ -33,16 +33,16 @@ def _t(duration):
     return np.linspace(0.0, duration, int(SR * duration), endpoint=False)
 
 
-def kick(duration=0.35):
+def kick(duration=0.35, pitch=1.0):
     t = _t(duration)
-    freq = 45.0 + 90.0 * np.exp(-t * 30.0)
+    freq = (45.0 + 90.0 * np.exp(-t * 30.0)) * pitch
     phase = 2 * np.pi * np.cumsum(freq) / SR
     return np.sin(phase) * np.exp(-t * 9.0)
 
 
-def snare(duration=0.25):
+def snare(duration=0.25, pitch=1.0):
     t = _t(duration)
-    tone = np.sin(2 * np.pi * 180.0 * t) * np.exp(-t * 22.0)
+    tone = np.sin(2 * np.pi * 180.0 * pitch * t) * np.exp(-t * 22.0)
     noise = np.random.uniform(-1, 1, len(t)) * np.exp(-t * 18.0)
     return 0.4 * tone + 0.7 * noise
 
@@ -80,25 +80,25 @@ def crash(duration=1.4):
     return hp * np.exp(-t * 3.0) * shimmer
 
 
-def build_kit():
+def build_kit(pitch=1.0):
     """Return the 8 pad samples in order (kick, snare, hats, toms, clap, crash)."""
     return [
-        kick(),
-        snare(),
+        kick(pitch=pitch),
+        snare(pitch=pitch),
         hat(0.08, decay=60.0),   # closed hat
         hat(0.35, decay=12.0),   # open hat
-        tom(110.0),              # low tom
-        tom(165.0),              # mid tom
+        tom(110.0 * pitch),      # low tom
+        tom(165.0 * pitch),      # mid tom
         clap(),
         crash(),
     ]
 
 
-def main(kit_name="kit01"):
+def main(kit_name="kit01", pitch=1.0):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out_dir = os.path.join(root, "sounds", kit_name)
     os.makedirs(out_dir, exist_ok=True)
-    for i, samples in enumerate(build_kit(), start=1):
+    for i, samples in enumerate(build_kit(pitch), start=1):
         # normalize to avoid clipping while keeping punch
         peak = np.max(np.abs(samples)) or 1.0
         samples = samples / peak * 0.9
@@ -108,4 +108,6 @@ def main(kit_name="kit01"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "kit01")
+    name = sys.argv[1] if len(sys.argv) > 1 else "kit01"
+    factor = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
+    main(name, factor)

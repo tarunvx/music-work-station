@@ -11,6 +11,18 @@ import pygame
 from . import config
 
 
+def list_kits():
+    """Return sorted kit folder names under the sounds directory."""
+    if not os.path.isdir(config.SOUNDS_DIR):
+        return []
+    kits = []
+    for name in sorted(os.listdir(config.SOUNDS_DIR)):
+        path = os.path.join(config.SOUNDS_DIR, name)
+        if os.path.isdir(path) and os.path.exists(os.path.join(path, "pad1.wav")):
+            kits.append(name)
+    return kits
+
+
 class AudioEngine:
     """Loads a kit of WAV samples and plays them with velocity-scaled volume."""
 

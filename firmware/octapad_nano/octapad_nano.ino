@@ -8,11 +8,23 @@
  *
  * where <pad> is 1..8 and <velocity> is 1..127 (MIDI-style).
  *
+ * It also reads 7 optional control push-buttons (wired to GND, using the
+ * internal pull-ups) and sends:
+ *
+ *     C,<code>\n
+ *
+ * where <code> is one of R E P L B D M + - < > (record, stop/end, play, loop,
+ * bank/assign, delete, mode, tempo up, tempo down, prev kit, next kit).
+ * These mirror the keyboard controls in software.
+ *
  * Wiring per pad (protect the analog input!):
  *   piezo(+) --> Ax
  *   piezo(+) --> 1M ohm resistor --> GND   (bleeds charge / sets sensitivity)
  *   piezo(+) --> 5.1V zener --> GND         (clamps spikes, cathode to Ax)
  *   piezo(-) --> GND
+ *
+ * Wiring per control button:
+ *   button --> Dn and GND (no resistor needed; INPUT_PULLUP is used)
  *
  * Note: A6/A7 on the Nano are analog-input only, which is fine here.
  */
@@ -27,8 +39,20 @@ const int ADC_MAX = 1023;
 
 unsigned long lastHit[8] = {0};
 
+// --- Control buttons (optional) ------------------------------------------
+// Comment out this block if you are not wiring physical control buttons.
+const uint8_t  BTN_PINS[11]  = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+const char     BTN_CODES[11] = {'R', 'E', 'P', 'L', 'B', 'D', 'M', '+', '-', '<', '>'};
+const unsigned long BTN_DEBOUNCE_MS = 150;
+
+bool          btnPrev[11] = {false};
+unsigned long btnLast[11] = {0};
+
 void setup() {
   Serial.begin(115200);
+  for (uint8_t i = 0; i < 11; i++) {
+    pinMode(BTN_PINS[i], INPUT_PULLUP);
+  }
 }
 
 void loop() {
@@ -64,5 +88,17 @@ void loop() {
     Serial.println(velocity);
 
     lastHit[i] = millis();
+  }
+
+  // Poll control buttons: send C,<code> on a debounced press (HIGH -> LOW).
+  for (uint8_t i = 0; i < 11; i++) {
+    bool pressed = (digitalRead(BTN_PINS[i]) == LOW);
+    if (pressed && !btnPrev[i] && (now - btnLast[i] > BTN_DEBOUNCE_MS)) {
+      Serial.print('C');
+      Serial.print(',');
+      Serial.println(BTN_CODES[i]);
+      btnLast[i] = now;
+    }
+    btnPrev[i] = pressed;  // fire once per press
   }
 }
